@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}{% if book %}Edit Book{% else %}Add Book{% endif %}{% endblock %}
+
+{% block content %}
+    <div class="page-heading mb-4">
+        <p class="text-primary fw-semibold mb-1"><i class="bi bi-book-half me-1"></i>Library catalog</p>
+        <h1 class="h2 mb-0">{% if book %}Edit Book{% else %}Add a Book{% endif %}</h1>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <form method="post" enctype="multipart/form-data" action="{% if book %}/books/{{ book.id }}/edit{% else %}/books{% endif %}">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label" for="title">Book title</label>
+                        <input class="form-control" id="title" type="text" name="title" value="{{ book.title if book else '' }}" maxlength="200" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="author">Author</label>
+                        <input class="form-control" id="author" type="text" name="author" value="{{ book.author if book else '' }}" maxlength="150" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="isbn">ISBN</label>
+                        <input class="form-control" id="isbn" type="text" name="isbn" value="{{ book.isbn if book and book.isbn else '' }}" maxlength="30" placeholder="Optional">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="book_type">Category</label>
+                        <input class="form-control" id="book_type" type="text" name="book_type" value="{{ book.book_type if book else '' }}" maxlength="80" placeholder="e.g. Fiction, Science, History" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="publication_year">Publication year</label>
+                        <input class="form-control" id="publication_year" type="number" name="publication_year" value="{{ book.publication_year if book and book.publication_year else '' }}" min="1000" placeholder="Optional">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="total_copies">Total copies</label>
+                        <input class="form-control" id="total_copies" type="number" name="total_copies" value="{{ book.total_copies if book else 1 }}" min="1" step="1" required>
+                        {% if book %}<div class="form-text">Copies currently issued: {{ issued_copies }}</div>{% endif %}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="description">Description</label>
+                        <textarea class="form-control" id="description" name="description" rows="4" maxlength="2000" placeholder="Add a short description for the catalogue and cover preview.">{{ book.description if book and book.description else '' }}</textarea>
+                    </div>
+                    <div class="col-md-7">
+                        <label class="form-label" for="cover_image">Book cover image</label>
+                        <input class="form-control" id="cover_image" type="file" name="cover_image" accept="image/jpeg,image/png,image/webp">
+                        <div class="form-text">JPEG, PNG, or WebP; maximum 5 MB. Images are stored with the book record.</div>
+                    </div>
+                    {% if book and book.cover_image %}
+                    <div class="col-md-5 d-flex align-items-center gap-3">
+                        <img class="book-cover-thumbnail" src="/books/{{ book.id }}/cover" alt="Current cover of {{ book.title }}" width="70" height="105">
+                        <div class="form-check">
+                            <input class="form-check-input" id="remove_cover" type="checkbox" name="remove_cover">
+                            <label class="form-check-label" for="remove_cover">Remove uploaded cover</label>
+                        </div>
+                    </div>
+                    {% endif %}
+                    <div class="col-12">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" id="is_active" type="checkbox" role="switch" name="is_active" {% if book is none or book.is_active %}checked{% endif %}>
+                            <label class="form-check-label" for="is_active">Available in library</label>
+                        </div>
+                    </div>
+                    <div class="col-12 d-flex gap-2 pt-2">
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>{% if book %}Save Changes{% else %}Add Book{% endif %}</button>
+                        <a href="/books" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}

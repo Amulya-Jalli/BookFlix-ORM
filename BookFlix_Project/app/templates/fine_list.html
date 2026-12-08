@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Fine Management{% endblock %}
+
+{% block content %}
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div class="page-heading">
+            <p class="text-primary fw-semibold mb-1"><i class="bi bi-cash-coin me-1"></i>Library accounts</p>
+            <h1 class="h2 mb-0">Fine Management</h1>
+        </div>
+        <a href="/loans" class="btn btn-outline-primary"><i class="bi bi-arrow-left-right me-1"></i>View Loans</a>
+    </div>
+    <p class="text-secondary">Fines accrue at {{ daily_rate_display }} per overdue day, starting the day after the due date. There is no maximum cap.</p>
+
+    <div class="row row-cols-1 row-cols-md-2 g-3 mb-4">
+        <div class="col">
+            <div class="card stat-card stat-card-orange border-0 shadow-sm h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="stat-icon"><i class="bi bi-hourglass-split"></i></div>
+                    <div><p class="text-secondary mb-0">Pending Fines</p><h2 class="h3 mb-0">{{ total_pending_display }}</h2></div>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card stat-card stat-card-green border-0 shadow-sm h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="stat-icon"><i class="bi bi-check-circle"></i></div>
+                    <div><p class="text-secondary mb-0">Payments Recorded</p><h2 class="h3 mb-0">{{ total_paid_display }}</h2></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if fine_rows %}
+        <div class="d-flex flex-column gap-3">
+            {% for row in fine_rows %}
+            <article class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                        <div class="d-flex align-items-center gap-3">
+                            {% if row.book_id %}<img class="book-cover-thumbnail" src="/books/{{ row.book_id }}/cover.svg" alt="Cover of {{ row.book_title }}" width="45" height="62" loading="lazy">{% endif %}
+                            <div>
+                            <h2 class="h5 mb-1">{{ row.book_title }}</h2>
+                            <p class="text-secondary mb-0">{{ row.member_name }} &middot; Issued {{ row.loan.issued_on }} &middot; Due {{ row.loan.due_on }}</p>
+                            </div>
+                        </div>
+                        {% if row.pending_paise > 0 %}
+                            <span class="badge text-bg-warning">Payment pending</span>
+                        {% else %}
+                            <span class="badge text-bg-success">Paid</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="row row-cols-1 row-cols-sm-3 g-2 mb-3">
+                        <div class="col"><div class="rounded bg-light p-3"><span class="d-block small text-secondary">Total fine</span><strong>{{ row.fine_display }}</strong></div></div>
+                        <div class="col"><div class="rounded bg-light p-3"><span class="d-block small text-secondary">Paid</span><strong>{{ row.paid_display }}</strong></div></div>
+                        <div class="col"><div class="rounded bg-light p-3"><span class="d-block small text-secondary">Pending</span><strong>{{ row.pending_display }}</strong></div></div>
+                    </div>
+
+                    {% if row.pending_paise > 0 %}
+                    <form method="post" action="/fines/{{ row.loan.id }}/payments" class="row g-2 align-items-end mb-3">
+                        <div class="col-sm-5 col-md-4">
+                            <label class="form-label" for="amount-{{ row.loan.id }}">Payment amount (₹)</label>
+                            <input class="form-control" id="amount-{{ row.loan.id }}" type="number" name="amount" min="0.01" max="{{ row.payment_amount_default }}" step="0.01" value="{{ row.payment_amount_default }}" required>
+                        </div>
+                        <div class="col-auto">
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-cash me-1"></i>Record Payment</button>
+                        </div>
+                    </form>
+                    {% endif %}
+
+                    <details>
+                        <summary class="text-primary fw-semibold">Payment history ({{ row.payments|length }})</summary>
+                        {% if row.payments %}
+                        <div class="table-responsive mt-2">
+                            <table class="table table-sm table-striped mb-0">
+                                <thead><tr><th>Payment date</th><th class="text-end">Amount</th></tr></thead>
+                                <tbody>
+                                    {% for payment in row.payments %}
+                                    <tr>
+                                        <td>{{ payment.paid_on }}</td>
+                                        <td class="text-end">{{ payment.amount_display }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <p class="text-secondary small mt-2 mb-0">No payments have been recorded for this fine.</p>
+                        {% endif %}
+                    </details>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card border-0 shadow-sm text-center py-5">
+            <i class="bi bi-emoji-smile fs-1 text-success"></i>
+            <h2 class="h5 mt-3">No fines to display</h2>
+            <p class="text-secondary mb-0">Overdue fines and their payment history will appear here.</p>
+        </div>
+    {% endif %}
+{% endblock %}

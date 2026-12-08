@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+    <section class="home-hero dashboard-hero mb-4">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <span class="hero-kicker"><i class="bi bi-stars me-2"></i>YOUR LIBRARY, AT A GLANCE</span>
+                <h1 class="hero-title">Welcome back,<br><span>Admin!</span></h1>
+                <p class="hero-text">Manage your digital library in one place.</p>
+                <div class="d-flex flex-wrap gap-3 mt-4">
+                    <a href="/students/new" class="btn btn-light btn-lg hero-button"><i class="bi bi-person-plus-fill me-2"></i>Register Member</a>
+                    <a href="/books/new" class="btn btn-outline-light btn-lg hero-button"><i class="bi bi-journal-plus me-2"></i>Add Book</a>
+                    <a href="/loans/new" class="btn btn-outline-light btn-lg hero-button"><i class="bi bi-box-arrow-up-right me-2"></i>Issue Book</a>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="dashboard-glance">
+                    <span class="dashboard-glance-icon"><i class="bi bi-book-half"></i></span>
+                    <div>
+                        <p class="mb-1">Available Books</p>
+                        <h2 id="available-books-count">{{ available_book_count }}</h2>
+                        <span class="dashboard-glance-caption">copies ready for readers</span>
+                    </div>
+                    <a href="/books" class="dashboard-glance-link" aria-label="Browse available books"><i class="bi bi-arrow-up-right"></i></a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="dashboard-stats mb-4" aria-label="Library statistics">
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-xxl-4 g-3">
+        <div class="col">
+            <a href="/students" class="text-decoration-none">
+            <div class="card stat-card stat-card-purple border-0 shadow-sm h-100">
+                <div class="card-body d-flex align-items-center">
+                    <div class="stat-icon"><i class="bi bi-person-fill"></i></div>
+                    <div><h2 class="h3 mb-0 text-dark" id="total-members-count">{{ total_members }}</h2><p class="text-secondary mb-0">Total Members</p></div>
+                    <i class="bi bi-arrow-right-circle-fill stat-arrow"></i>
+                </div>
+            </div>
+            </a>
+        </div>
+        <div class="col">
+            <a href="/books" class="text-decoration-none">
+            <div class="card stat-card stat-card-green border-0 shadow-sm h-100">
+                <div class="card-body d-flex align-items-center">
+                    <div class="stat-icon"><i class="bi bi-collection-fill"></i></div>
+                    <div><h2 class="h3 mb-0 text-dark" id="total-books-count">{{ total_books }}</h2><p class="text-secondary mb-0">Total Books</p></div>
+                    <i class="bi bi-arrow-right-circle-fill stat-arrow"></i>
+                </div>
+            </div>
+            </a>
+        </div>
+        <div class="col">
+            <a href="/loans" class="text-decoration-none">
+            <div class="card stat-card stat-card-blue border-0 shadow-sm h-100">
+                <div class="card-body d-flex align-items-center">
+                    <div class="stat-icon"><i class="bi bi-box-arrow-up-right"></i></div>
+                    <div><h2 class="h3 mb-0 text-dark" id="currently-issued-count">{{ currently_issued }}</h2><p class="text-secondary mb-0">Currently Issued</p></div>
+                    <i class="bi bi-arrow-right-circle-fill stat-arrow"></i>
+                </div>
+            </div>
+            </a>
+        </div>
+        <div class="col">
+            <a href="/loans" class="text-decoration-none">
+            <div class="card stat-card stat-card-orange border-0 shadow-sm h-100">
+                <div class="card-body d-flex align-items-center">
+                    <div class="stat-icon"><i class="bi bi-clock-history"></i></div>
+                    <div><h2 class="h3 mb-0 text-dark" id="overdue-books-count">{{ overdue_books }}</h2><p class="text-secondary mb-0">Overdue Books</p></div>
+                    <i class="bi bi-arrow-right-circle-fill stat-arrow"></i>
+                </div>
+            </div>
+            </a>
+        </div>
+    </div>
+    </section>
+
+{% endblock %}

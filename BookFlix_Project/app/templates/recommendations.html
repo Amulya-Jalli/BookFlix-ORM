@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% macro book_card(item, count_label) %}
+<div class="col">
+    <article class="card border-0 shadow-sm h-100">
+        <div class="card-body d-flex flex-column">
+            <img class="book-cover-card align-self-start mb-3" src="/books/{{ item.book.id }}/cover.svg" alt="Cover of {{ item.book.title }}" width="68" height="94" loading="lazy">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+                <h3 class="h5 mb-1">{{ item.book.title }}</h3>
+                {% if item.available_copies > 0 %}
+                    <span class="badge text-bg-success">Available</span>
+                {% else %}
+                    <span class="badge text-bg-warning">Unavailable</span>
+                {% endif %}
+            </div>
+            <p class="text-secondary mb-2">{{ item.book.author }} &middot; {{ item.book.book_type }}</p>
+            {% if item.already_read %}
+                <span class="badge text-bg-secondary align-self-start mb-2">Read before</span>
+            {% endif %}
+            {% if item.reasons %}
+            <ul class="small text-secondary ps-3 mb-2">
+                {% for reason in item.reasons %}<li>{{ reason }}</li>{% endfor %}
+            </ul>
+            {% endif %}
+            {% if count_label %}
+                <p class="small text-secondary">{{ item.borrow_count }} {{ count_label }}</p>
+            {% endif %}
+            <div class="mt-auto">
+                {% if item.available_copies > 0 %}
+                    <a class="btn btn-outline-primary btn-sm" href="/loans/new?book_id={{ item.book.id }}">Issue book</a>
+                {% else %}
+                    <a class="btn btn-outline-warning btn-sm" href="/reservations/new?book_id={{ item.book.id }}">Reserve</a>
+                {% endif %}
+            </div>
+        </div>
+    </article>
+</div>
+{% endmacro %}
+
+{% block title %}Book Recommendations{% endblock %}
+
+{% block content %}
+    <section class="home-hero mb-4">
+        <div>
+            <span class="hero-kicker"><i class="bi bi-stars me-2"></i>Personalized discovery</span>
+            <h1 class="hero-title">Find your next <span>favourite book.</span></h1>
+            <p class="hero-text mb-0">Suggestions combine reading history, member interests, and library borrowing trends.</p>
+        </div>
+    </section>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <form method="get" action="/recommendations" class="row g-2 align-items-end">
+                <div class="col-md-6">
+                    <label class="form-label" for="recommendation-member">Choose a member</label>
+                    <select class="form-select" id="recommendation-member" name="student_id" required>
+                        <option value="">Select a member</option>
+                        {% for member in members %}
+                        <option value="{{ member.id }}" {% if selected_member and selected_member.id == member.id %}selected{% endif %}>{{ member.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-auto"><button type="submit" class="btn btn-primary"><i class="bi bi-magic me-1"></i>Get Recommendations</button></div>
+                {% if selected_member %}<div class="col-auto"><a href="/recommendations" class="btn btn-outline-secondary">Choose another</a></div>{% endif %}
+            </form>
+        </div>
+    </div>
+
+    {% if not members %}
+        <div class="alert alert-info">Register a member to create personalized recommendations.</div>
+    {% elif selected_member %}
+        <section id="personalized-recommendations" class="mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                    <h2 class="h4 mb-1">Picked for {{ selected_member.name }}</h2>
+                    <p class="text-secondary mb-0">Reading history and interest matches</p>
+                </div>
+                <a class="btn btn-outline-primary btn-sm" href="/students/{{ selected_member.id }}/edit">Update interests</a>
+            </div>
+            {% if results.interests %}
+                <p class="mb-3"><span class="text-secondary me-2">Interests:</span>
+                    {% for interest in results.interests %}<span class="badge rounded-pill text-bg-info me-1">{{ interest }}</span>{% endfor %}
+                </p>
+            {% else %}
+                <p class="text-secondary">Add comma-separated interests to improve these suggestions.</p>
+            {% endif %}
+            {% if results.personalized %}
+            <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+                {% for item in results.personalized %}{{ book_card(item, '') }}{% endfor %}
+            </div>
+            {% else %}
+            <div class="alert alert-light border">
+                No personalized matches yet. Add member interests or borrow more books to build a reading profile.
+            </div>
+            {% endif %}
+        </section>
+
+        <section id="trending-books" class="mb-4">
+            <h2 class="h4 mb-3"><i class="bi bi-graph-up-arrow text-primary me-2"></i>Trending this month</h2>
+            {% if results.trending %}
+            <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+                {% for item in results.trending %}{{ book_card(item, 'recent loans') }}{% endfor %}
+            </div>
+            {% else %}
+                <p class="text-secondary">No recent borrowing trends yet.</p>
+            {% endif %}
+        </section>
+
+        <section id="popular-books" class="mb-4">
+            <h2 class="h4 mb-3"><i class="bi bi-award text-warning me-2"></i>Popular books</h2>
+            {% if results.popular %}
+            <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+                {% for item in results.popular %}{{ book_card(item, 'total loans') }}{% endfor %}
+            </div>
+            {% else %}
+                <p class="text-secondary">Popular titles will appear after books have been borrowed.</p>
+            {% endif %}
+        </section>
+
+        <section id="reading-history">
+            <h2 class="h4 mb-3"><i class="bi bi-clock-history text-secondary me-2"></i>Reading history</h2>
+            {% if results.history %}
+            <div class="card border-0 shadow-sm">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light"><tr><th>Book</th><th>Issue date</th><th>Status</th></tr></thead>
+                        <tbody>
+                            {% for row in results.history %}
+                            <tr>
+                                <td>
+                                    {% if row.book %}
+                                    <div class="d-flex align-items-center gap-2">
+                                        <img class="book-cover-thumbnail" src="/books/{{ row.book.id }}/cover.svg" alt="Cover of {{ row.book.title }}" width="45" height="62" loading="lazy">
+                                        <a href="/books/{{ row.book.id }}" class="text-decoration-none">{{ row.book_title }}</a>
+                                    </div>
+                                    {% else %}{{ row.book_title }}{% endif %}
+                                </td>
+                                <td>{{ row.loan.issued_on }}</td>
+                                <td><span class="badge {% if row.status == 'Overdue' %}text-bg-danger{% elif row.status == 'Returned' %}text-bg-secondary{% else %}text-bg-primary{% endif %}">{{ row.status }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% else %}
+                <p class="text-secondary">No borrowing history yet. Recommendations will improve as books are checked out.</p>
+            {% endif %}
+        </section>
+    {% else %}
+        <div class="card border-0 shadow-sm text-center py-5">
+            <i class="bi bi-person-heart fs-1 text-primary"></i>
+            <h2 class="h5 mt-3">Choose a member to get started</h2>
+            <p class="text-secondary mb-0">Recommendations are personalized using their interests and borrowing history.</p>
+        </div>
+    {% endif %}
+{% endblock %}

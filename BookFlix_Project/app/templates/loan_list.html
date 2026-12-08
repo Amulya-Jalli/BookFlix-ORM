@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Book Loans{% endblock %}
+
+{% block content %}
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div class="page-heading">
+            <p class="text-primary fw-semibold mb-1"><i class="bi bi-arrow-left-right me-1"></i>Circulation desk</p>
+            <h1 class="h2 mb-0">Book Loans</h1>
+        </div>
+        <a href="/loans/new" class="btn btn-primary"><i class="bi bi-box-arrow-up-right me-1"></i>Issue a Book</a>
+    </div>
+
+    {% if loans %}
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr><th>Cover</th><th>Book</th><th>Member</th><th>Issued</th><th>Due</th><th>Status</th><th class="text-end">Action</th></tr>
+                </thead>
+                <tbody>
+                    {% for row in loans %}
+                    <tr>
+                        <td>{% if row.book_id %}<img class="book-cover-thumbnail" src="/books/{{ row.book_id }}/cover.svg" alt="Cover of {{ row.book_title }}" width="45" height="62" loading="lazy">{% endif %}</td>
+                        <td class="fw-semibold">{{ row.book_title }}</td>
+                        <td>{{ row.member_name }}</td>
+                        <td>{{ row.loan.issued_on }}</td>
+                        <td>{{ row.loan.due_on }}</td>
+                        <td>
+                            {% if row.loan.returned_on %}
+                                <span class="badge text-bg-secondary">Returned {{ row.loan.returned_on }}</span>
+                            {% elif row.overdue %}
+                                <span class="badge text-bg-danger">Overdue</span>
+                            {% else %}
+                                <span class="badge text-bg-primary">Issued</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            {% if not row.loan.returned_on %}
+                            <form method="post" action="/loans/{{ row.loan.id }}/return" onsubmit="return confirm('Mark this book as returned?')">
+                                <button type="submit" class="btn btn-outline-success btn-sm"><i class="bi bi-check2-circle me-1"></i>Return</button>
+                            </form>
+                            {% else %}
+                                <span class="text-secondary">Complete</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <div class="card border-0 shadow-sm text-center py-5">
+        <i class="bi bi-journal-check fs-1 text-primary"></i>
+        <h2 class="h5 mt-3">No book loans yet</h2>
+        <p class="text-secondary mb-3">Issue a book to a member to start tracking due dates and returns.</p>
+        <div><a href="/loans/new" class="btn btn-primary"><i class="bi bi-box-arrow-up-right me-1"></i>Issue a Book</a></div>
+    </div>
+    {% endif %}
+{% endblock %}

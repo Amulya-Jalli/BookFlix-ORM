@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Member {{ student.id }}{% endblock %}
+
+{% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h2 mb-0">Member Details</h1>
+        <a href="/students" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Back</a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3"><h2 class="h5 mb-0"><i class="bi bi-person-circle me-2 text-primary"></i>{{ student.name }}</h2></div>
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-3">ID</dt><dd class="col-sm-9">{{ student.id }}</dd>
+                <dt class="col-sm-3">Name</dt><dd class="col-sm-9">{{ student.name }}</dd>
+                <dt class="col-sm-3">Email</dt><dd class="col-sm-9">{{ student.email or '-' }}</dd>
+                <dt class="col-sm-3">Age</dt><dd class="col-sm-9">{{ student.age or '-' }}</dd>
+                <dt class="col-sm-3">Course</dt><dd class="col-sm-9">{{ student.course or '-' }}</dd>
+                <dt class="col-sm-3">Reading interests</dt><dd class="col-sm-9">{{ student.interests or '-' }}</dd>
+                <dt class="col-sm-3">Membership status</dt><dd class="col-sm-9">{% if student.is_active %}<span class="badge text-bg-success">Active</span>{% else %}<span class="badge text-bg-secondary">Inactive</span>{% endif %}</dd>
+            </dl>
+        </div>
+        {% if has_active_loan or has_active_reservation %}
+        <div class="card-body pt-0">
+            <div class="alert alert-warning mb-0"><i class="bi bi-info-circle me-2"></i>Resolve this member's active loans and reservations before deleting the member.</div>
+        </div>
+        {% endif %}
+        <div class="card-footer bg-white d-flex gap-2 py-3">
+            <a href="/students/{{ student.id }}/edit" class="btn btn-primary"><i class="bi bi-pencil me-1"></i>Edit</a>
+            <a href="/recommendations?student_id={{ student.id }}" class="btn btn-outline-primary"><i class="bi bi-stars me-1"></i>Recommendations</a>
+            {% if not has_active_loan and not has_active_reservation %}
+            <form method="post" action="/students/{{ student.id }}/delete" onsubmit="return confirm('Delete this member?')">
+                <button type="submit" class="btn btn-outline-danger"><i class="bi bi-trash me-1"></i>Delete</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mt-4">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <h2 class="h5 mb-0"><i class="bi bi-bookmark-star me-2 text-primary"></i>Reservations</h2>
+            <a href="/reservations" class="btn btn-outline-primary btn-sm">Reservation Queue</a>
+        </div>
+        {% if reservation_history %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr><th>Cover</th><th>Book</th><th>Reserved</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                    {% for row in reservation_history %}
+                    <tr>
+                        <td>{% if row.book_id %}<img class="book-cover-thumbnail" src="/books/{{ row.book_id }}/cover.svg" alt="Cover of {{ row.book_title }}" width="45" height="62" loading="lazy">{% endif %}</td>
+                        <td>{{ row.book_title }}</td>
+                        <td>{{ row.reserved_on }}</td>
+                        <td>
+                            {% if row.status == 'ready' %}
+                                <span class="badge text-bg-success">Ready for pickup</span>
+                                <span class="small text-secondary ms-1">Notified {{ row.ready_on }}</span>
+                            {% elif row.status == 'waiting' %}
+                                <span class="badge text-bg-warning">Waiting</span>
+                            {% elif row.status == 'fulfilled' %}
+                                <span class="badge text-bg-primary">Fulfilled</span>
+                            {% else %}
+                                <span class="badge text-bg-secondary">Cancelled</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-4">
+            <p class="text-secondary mb-0">No reservations for this member.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="card border-0 shadow-sm mt-4">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <h2 class="h5 mb-0"><i class="bi bi-clock-history me-2 text-primary"></i>Borrowing History</h2>
+            <a href="/loans" class="btn btn-outline-primary btn-sm">All Loans</a>
+        </div>
+        {% if loan_history %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr><th>Cover</th><th>Book</th><th>Issued</th><th>Due</th><th>Returned</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                    {% for row in loan_history %}
+                    <tr>
+                        <td>{% if row.book_id %}<img class="book-cover-thumbnail" src="/books/{{ row.book_id }}/cover.svg" alt="Cover of {{ row.book_title }}" width="45" height="62" loading="lazy">{% endif %}</td>
+                        <td>{% if row.book_id %}<a href="/books/{{ row.book_id }}" class="fw-semibold text-decoration-none">{{ row.book_title }}</a>{% else %}{{ row.book_title }}{% endif %}</td>
+                        <td>{{ row.issued_on }}</td>
+                        <td>{{ row.due_on }}</td>
+                        <td>{{ row.returned_on or '-' }}</td>
+                        <td>
+                            {% if row.returned_on %}
+                                <span class="badge text-bg-secondary">Returned</span>
+                            {% elif row.overdue %}
+                                <span class="badge text-bg-danger">Overdue</span>
+                            {% else %}
+                                <span class="badge text-bg-primary">Issued</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-4">
+            <i class="bi bi-journal-check fs-2 text-secondary"></i>
+            <p class="text-secondary mt-2 mb-0">No borrowing history yet.</p>
+        </div>
+        {% endif %}
+    </div>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}{% if student %}Edit Member{% else %}Register Member{% endif %}{% endblock %}
+
+{% block content %}
+    <div class="page-heading mb-4">
+        <p class="text-primary fw-semibold mb-1"><i class="bi bi-person-badge me-1"></i>Member information</p>
+        <h1 class="h2 mb-0">{% if student %}Edit Member{% else %}Register a Member{% endif %}</h1>
+    </div>
+
+    {% if error %}
+        <div class="alert alert-danger alert-dismissible fade show">{{ error }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    {% endif %}
+
+    <div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+    <form method="post" action="{% if student %}/students/{{ student.id }}/edit{% else %}/students{% endif %}">
+        <div class="row g-3">
+        <div class="col-md-6">
+            <label class="form-label">Name</label>
+            <input class="form-control" type="text" name="name" value="{{ student.name if student else '' }}" required>
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label">Email</label>
+            <input class="form-control" type="email" name="email" value="{{ student.email if student and student.email else '' }}">
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label">Age</label>
+            <input class="form-control" type="number" name="age" value="{{ student.age if student and student.age else '' }}">
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label">Course</label>
+            <input class="form-control" type="text" name="course" value="{{ student.course if student and student.course else '' }}">
+        </div>
+
+        <div class="col-12">
+            <label class="form-label" for="interests">Reading interests</label>
+            <input class="form-control" id="interests" type="text" name="interests" value="{{ student.interests if student and student.interests else '' }}" maxlength="400" placeholder="e.g. Python, AI, fantasy, history">
+            <div class="form-text">Separate interests with commas to personalize book recommendations.</div>
+        </div>
+
+        <div class="col-12">
+            <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" role="switch" name="is_active" {% if student is none or student.is_active %}checked{% endif %}>
+                <label class="form-check-label">Active member</label>
+            </div>
+        </div>
+
+        <div class="col-12 d-flex gap-2 pt-2">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>{% if student %}Save Changes{% else %}Register Member{% endif %}</button>
+            <a href="/students" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+        </div>
+    </form>
+    </div>
+    </div>
+{% endblock %}

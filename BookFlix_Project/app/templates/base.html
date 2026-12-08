@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}BookFlix | Digital Library{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+{% set current_path = request.url.path %}
+{% set page_title = "Home" %}
+{% if "/students" in current_path %}{% set page_title = "Members" %}
+{% elif "/books" in current_path %}{% set page_title = "Books" %}
+{% elif "/loans" in current_path %}{% set page_title = "Loans" %}
+{% elif "/fines" in current_path %}{% set page_title = "Fines" %}
+{% elif "/reservations" in current_path %}{% set page_title = "Reservations" %}
+{% elif "/recommendations" in current_path %}{% set page_title = "Recommendations" %}{% endif %}
+<body class="app-shell{% if current_path in ['/books', '/books/'] %} bookflix-page{% endif %}">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <div class="app-layout">
+        <aside class="app-sidebar" id="appSidebar" aria-label="Main navigation">
+            <a class="app-brand" href="/" aria-label="BookFlix home">
+                <span class="app-brand-icon"><i class="bi bi-book-half"></i></span>
+                <span>Book<span class="app-brand-accent">Flix</span></span>
+            </a>
+
+            <p class="sidebar-label">Library</p>
+            <nav class="sidebar-nav">
+                <a class="sidebar-link{% if current_path == '/' %} active{% endif %}" href="/" {% if current_path == '/' %}aria-current="page"{% endif %}>
+                    <i class="bi bi-house-door"></i><span>Home</span>
+                </a>
+                <a class="sidebar-link{% if '/students' in current_path %} active{% endif %}" href="/students" {% if '/students' in current_path %}aria-current="page"{% endif %}>
+                    <i class="bi bi-people"></i><span>Members</span>
+                </a>
+                <a class="sidebar-link{% if '/books' in current_path %} active{% endif %}" href="/books" {% if '/books' in current_path %}aria-current="page"{% endif %}>
+                    <i class="bi bi-journals"></i><span>Books</span>
+                </a>
+                <a class="sidebar-link{% if '/loans' in current_path %} active{% endif %}" href="/loans" {% if '/loans' in current_path %}aria-current="page"{% endif %}>
+                    <i class="bi bi-arrow-left-right"></i><span>Loans</span>
+                </a>
+                <a class="sidebar-link{% if '/fines' in current_path %} active{% endif %}" href="/fines" {% if '/fines' in current_path %}aria-current="page"{% endif %}>
+                    <i class="bi bi-cash-coin"></i><span>Fines</span>
+                </a>
+                <a class="sidebar-link{% if '/reservations' in current_path %} active{% endif %}" href="/reservations" {% if '/reservations' in current_path %}aria-current="page"{% endif %}>
+                    <i class="bi bi-bookmark-star"></i><span>Reservations</span>
+                </a>
+                <a class="sidebar-link{% if '/recommendations' in current_path %} active{% endif %}" href="/recommendations" {% if '/recommendations' in current_path %}aria-current="page"{% endif %}>
+                    <i class="bi bi-stars"></i><span>Recommendations</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-profile">
+                <div class="profile-avatar" aria-hidden="true">AD</div>
+                <div class="profile-copy">
+                    <strong>Library Admin</strong>
+                    <span>Administrator</span>
+                </div>
+            </div>
+            <button class="sidebar-logout" type="button" disabled title="Authentication is not configured">
+                <i class="bi bi-box-arrow-right"></i><span>Log out</span>
+            </button>
+            <p class="sidebar-auth-note">Sign-out requires an account.</p>
+        </aside>
+
+        <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Close navigation"></button>
+
+        <div class="app-main">
+            <header class="app-topbar">
+                <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="Open navigation" aria-controls="appSidebar" aria-expanded="false">
+                    <i class="bi bi-list"></i>
+                </button>
+                <div class="topbar-page">
+                    <nav class="app-breadcrumb" aria-label="Breadcrumb">
+                        <a href="/">Home</a>
+                        {% if current_path != '/' %}
+                        <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                        <span aria-current="page">{{ page_title }}</span>
+                        {% else %}
+                        <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                        <span aria-current="page">Overview</span>
+                        {% endif %}
+                    </nav>
+                    <p class="topbar-title">{{ page_title }}</p>
+                </div>
+
+                <div class="topbar-actions">
+                    <form class="topbar-search" method="get" action="/books" role="search">
+                        <i class="bi bi-search" aria-hidden="true"></i>
+                        <input type="search" name="search" aria-label="Search books" placeholder="Search books..." value="{% if '/books' in current_path %}{{ request.query_params.get('search', '') }}{% endif %}">
+                        <button type="submit" aria-label="Submit book search"><i class="bi bi-arrow-return-left"></i></button>
+                    </form>
+                    <a class="topbar-icon-button" href="/reservations" aria-label="View reservations" title="Reservations">
+                        <i class="bi bi-bell"></i>
+                    </a>
+                    <div class="topbar-user">
+                        <div class="profile-avatar profile-avatar-small" aria-hidden="true">AD</div>
+                        <span>Admin</span>
+                    </div>
+                </div>
+            </header>
+
+            <main class="app-content container-xl" id="main-content">
+                {% block messages %}
+                    {% if error_message %}
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            {{ error_message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endif %}
+                {% endblock %}
+                {% block content %}{% endblock %}
+            </main>
+
+            <footer class="app-footer">
+                <span>&copy; 2026 BookFlix</span>
+                <span>Digital library management <span class="footer-divider">·</span> MiniORM &amp; SQLite</span>
+            </footer>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        (function () {
+            const sidebar = document.getElementById("appSidebar");
+            const toggle = document.getElementById("sidebarToggle");
+            const backdrop = document.getElementById("sidebarBackdrop");
+
+            function setSidebarOpen(isOpen) {
+                document.body.classList.toggle("sidebar-open", isOpen);
+                toggle.setAttribute("aria-expanded", String(isOpen));
+                toggle.setAttribute("aria-label", isOpen ? "Close navigation" : "Open navigation");
+            }
+
+            toggle.addEventListener("click", function () {
+                setSidebarOpen(!document.body.classList.contains("sidebar-open"));
+            });
+            backdrop.addEventListener("click", function () {
+                setSidebarOpen(false);
+            });
+            document.addEventListener("keydown", function (event) {
+                if (event.key === "Escape") setSidebarOpen(false);
+            });
+            window.addEventListener("resize", function () {
+                if (window.innerWidth > 991) setSidebarOpen(false);
+            });
+        })();
+    </script>
+</body>
+</html>

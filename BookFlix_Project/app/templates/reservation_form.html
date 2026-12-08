@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Reserve {{ book.title }}{% endblock %}
+
+{% block content %}
+    <div class="page-heading mb-4">
+        <p class="text-primary fw-semibold mb-1"><i class="bi bi-bookmark-star me-1"></i>Book queue</p>
+        <h1 class="h2 mb-0">Reserve a Book</h1>
+    </div>
+
+    {% if not members %}
+    <div class="alert alert-warning">No active members are registered. Register a member before creating a reservation.</div>
+    {% endif %}
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <div class="alert alert-info">
+                <strong>{{ book.title }}</strong> by {{ book.author }} is currently unavailable.
+                Reservations are added to the end of the FIFO queue. When a copy becomes available, it will be held for the next member.
+            </div>
+            <form method="post" action="/reservations">
+                <input type="hidden" name="book_id" value="{{ book.id }}">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label" for="student_id">Member</label>
+                        <select class="form-select" id="student_id" name="student_id" required {% if not members %}disabled{% endif %}>
+                            <option value="">Choose a member</option>
+                            {% for member in members %}
+                            <option value="{{ member.id }}">{{ member.name }}{% if member.email %} — {{ member.email }}{% endif %}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-12 d-flex gap-2 pt-2">
+                        <button type="submit" class="btn btn-primary" {% if not members %}disabled{% endif %}>
+                            <i class="bi bi-bookmark-plus me-1"></i>Join Reservation Queue
+                        </button>
+                        <a href="/books/{{ book.id }}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}

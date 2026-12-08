@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Issue a Book{% endblock %}
+
+{% block content %}
+    <div class="page-heading mb-4">
+        <p class="text-primary fw-semibold mb-1"><i class="bi bi-arrow-left-right me-1"></i>Circulation desk</p>
+        <h1 class="h2 mb-0">Issue a Book</h1>
+    </div>
+
+    {% if not books %}
+    <div class="alert alert-warning">
+        <i class="bi bi-info-circle me-2"></i>No available books to issue.
+        <a href="/books/new" class="alert-link">Add a book</a> or return an issued book first.
+    </div>
+    {% endif %}
+    {% if not members %}
+    <div class="alert alert-warning">
+        <i class="bi bi-info-circle me-2"></i>No active members are registered.
+        <a href="/students/new" class="alert-link">Add a member</a> first.
+    </div>
+    {% endif %}
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <form method="post" action="/loans">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label" for="book_id">Book</label>
+                        <select class="form-select" id="book_id" name="book_id" required {% if not books %}disabled{% endif %}>
+                            <option value="">Choose an available book</option>
+                            {% for book in books %}
+                            <option value="{{ book.id }}" {% if selected_book_id == book.id %}selected{% endif %}>
+                                {{ book.title }} — {{ book.author }} ({% if reserved_member and selected_book_id == book.id %}held for {{ reserved_member.name }}{% else %}{{ available_copies[book.id] }} available{% endif %})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% if reserved_member %}
+                    <div class="col-12">
+                        <div class="alert alert-info mb-0">
+                            <i class="bi bi-bell me-2"></i>This copy is being held for {{ reserved_member.name }}.
+                            <input type="hidden" name="student_id" value="{{ reserved_member.id }}">
+                            <input type="hidden" name="reservation_id" value="{{ reservation_id }}">
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="col-md-6">
+                        <label class="form-label" for="student_id">Member</label>
+                        <select class="form-select" id="student_id" name="student_id" required {% if not members %}disabled{% endif %}>
+                            <option value="">Choose a member</option>
+                            {% for member in members %}
+                            <option value="{{ member.id }}">{{ member.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% endif %}
+                    <div class="col-md-6">
+                        <label class="form-label" for="due_on">Due date</label>
+                        <input class="form-control" id="due_on" type="date" name="due_on" min="{{ today }}" value="{{ due_date_default }}" required>
+                        <div class="form-text">The issue date is recorded automatically. Default loan period: 14 days.</div>
+                    </div>
+                    <div class="col-12 d-flex gap-2 pt-2">
+                        <button type="submit" class="btn btn-primary" {% if not books or not members %}disabled{% endif %}>
+                            <i class="bi bi-box-arrow-up-right me-1"></i>Issue Book
+                        </button>
+                        <a href="/loans" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}

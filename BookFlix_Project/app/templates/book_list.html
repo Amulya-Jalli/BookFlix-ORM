@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% macro book_card(book, descriptions, available_counts, issued_counts, loans) %}
+<article class="bookflix-card" data-book-id="{{ book.id }}">
+    <div class="bookflix-cover-frame">
+        <img
+            class="bookflix-cover"
+            src="/books/{{ book.id }}/cover"
+            alt="Cover of {{ book.title or 'Untitled' }}"
+            loading="lazy"
+            onerror="this.onerror=null;this.src='/books/{{ book.id }}/cover.svg';">
+        <div class="bookflix-cover-overlay">
+            <p class="bookflix-card-description">{{ descriptions.get(book.id) }}</p>
+            <span class="bookflix-availability">
+                <span class="availability-dot {% if book.is_active and available_counts.get(book.id, 0) > 0 %}is-available{% endif %}"></span>
+                {% if not book.is_active %}Inactive
+                {% elif available_counts.get(book.id, 0) > 0 %}{{ available_counts.get(book.id, 0) }} available
+                {% elif issued_counts.get(book.id, 0) > 0 %}Currently issued
+                {% else %}Reserved{% endif %}
+            </span>
+            <div class="bookflix-card-actions">
+                <a class="bookflix-action-button" href="/books/{{ book.id }}">View Details</a>
+                {% if book.is_active and available_counts.get(book.id, 0) > 0 %}
+                <a class="bookflix-action-button is-primary" href="/loans/new?book_id={{ book.id }}">Borrow Book</a>
+                {% elif book.is_active %}
+                <a class="bookflix-action-button is-primary" href="/reservations/new?book_id={{ book.id }}">Reserve Book</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="bookflix-card-meta">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+            <h3 title="{{ book.title or 'Untitled' }}">{{ book.title or 'Untitled' }}</h3>
+            {% if loans.get(book.id, 0) > 0 %}
+            <span class="bookflix-loan-count" title="Recorded checkouts"><i class="bi bi-bookmark-star-fill"></i> {{ loans.get(book.id, 0) }}</span>
+            {% endif %}
+        </div>
+        <p class="bookflix-author">{{ book.author or 'Unknown author' }}</p>
+        <div class="bookflix-card-tags">
+            <span class="bookflix-category">{{ book.book_type or 'General' }}</span>
+            {% if book.publication_year %}<span class="bookflix-year">{{ book.publication_year }}</span>{% endif %}
+        </div>
+        {% if book.isbn %}<p class="bookflix-isbn">ISBN {{ book.isbn }}</p>{% endif %}
+        <div class="bookflix-card-status">
+            <span class="availability-dot {% if book.is_active and available_counts.get(book.id, 0) > 0 %}is-available{% endif %}"></span>
+            {% if not book.is_active %}Unavailable
+            {% elif available_counts.get(book.id, 0) > 0 %}{{ available_counts.get(book.id, 0) }} available / {{ book.total_copies }}
+            {% elif issued_counts.get(book.id, 0) > 0 %}Issued
+            {% else %}Reserved{% endif %}
+        </div>
+    </div>
+</article>
+{% endmacro %}
+
+{% block title %}Discover Books | BookFlix{% endblock %}
+
+{% block content %}
+<div class="bookflix-catalogue">
+    <header class="bookflix-page-heading">
+        <div>
+            <p class="bookflix-eyebrow"><span class="bookflix-brand-mark">B</span> BOOKFLIX <span class="bookflix-heading-divider">/</span> DIGITAL LIBRARY</p>
+            <h1 class="bookflix-page-title">Discover your next great read</h1>
+            <p class="bookflix-page-subtitle">A library of stories, ideas, and worlds worth exploring.</p>
+        </div>
+        <a href="/books/new" class="bookflix-add-button"><i class="bi bi-plus-lg"></i> Add a book</a>
+    </header>
+
+    {% if all_book_count and not filters_active and featured_book %}
+    <section class="bookflix-featured" aria-labelledby="featured-book-title">
+        <div class="bookflix-featured-cover-wrap">
+            <img class="bookflix-featured-cover" src="/books/{{ featured_book.id }}/cover" alt="Cover of {{ featured_book.title or 'Untitled' }}" onerror="this.onerror=null;this.src='/books/{{ featured_book.id }}/cover.svg';">
+            <span class="bookflix-featured-stamp"><i class="bi bi-stars"></i> Featured pick</span>
+        </div>
+        <div class="bookflix-featured-copy">
+            <p class="bookflix-eyebrow"><i class="bi bi-play-fill"></i> YOUR NEXT CHAPTER</p>
+            <h2 id="featured-book-title">{{ featured_book.title or 'Untitled' }}</h2>
+            <p class="bookflix-featured-author">by {{ featured_book.author or 'Unknown author' }}</p>
+            <p class="bookflix-featured-description">{{ featured_description }}</p>
+            <div class="bookflix-featured-meta">
+                <span>{{ featured_book.book_type or 'General' }}</span>
+                {% if featured_book.publication_year %}<span>{{ featured_book.publication_year }}</span>{% endif %}
+                <span>{{ available_copy_counts.get(featured_book.id, 0) }} available</span>
+            </div>
+            <div class="bookflix-featured-actions">
+                <a class="bookflix-action-button is-primary" href="/books/{{ featured_book.id }}"><i class="bi bi-compass"></i> Explore Book</a>
+                {% if featured_book.is_active and available_copy_counts.get(featured_book.id, 0) > 0 %}
+                <a class="bookflix-action-button" href="/loans/new?book_id={{ featured_book.id }}"><i class="bi bi-book"></i> Borrow Book</a>
+                {% elif featured_book.is_active %}
+                <a class="bookflix-action-button" href="/reservations/new?book_id={{ featured_book.id }}"><i class="bi bi-bookmark-plus"></i> Reserve</a>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="bookflix-filter-panel" aria-label="Search and filter books">
+        <form method="get" action="/books" class="bookflix-filter-form">
+            <label class="bookflix-search-field" for="book-search">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input id="book-search" type="search" name="search" value="{{ search }}" placeholder="Search title, author, or ISBN">
+            </label>
+            <label class="bookflix-select-field" for="book-category">
+                <span class="visually-hidden">Category</span>
+                <select id="book-category" name="category">
+                    <option value="">All categories</option>
+                    {% for option in categories %}
+                    <option value="{{ option }}" {% if category|lower == option|lower %}selected{% endif %}>{{ option }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label class="bookflix-select-field" for="book-availability">
+                <span class="visually-hidden">Availability</span>
+                <select id="book-availability" name="availability">
+                    <option value="">Any availability</option>
+                    <option value="available" {% if availability == 'available' %}selected{% endif %}>Available now</option>
+                    <option value="issued" {% if availability == 'issued' %}selected{% endif %}>Currently issued</option>
+                </select>
+            </label>
+            <label class="bookflix-select-field" for="book-sort">
+                <span class="visually-hidden">Sort books</span>
+                <select id="book-sort" name="sort">
+                    <option value="recent" {% if sort == 'recent' %}selected{% endif %}>Newest</option>
+                    <option value="title" {% if sort == 'title' %}selected{% endif %}>Title A–Z</option>
+                    <option value="popular" {% if sort == 'popular' %}selected{% endif %}>Most popular</option>
+                </select>
+            </label>
+            <button type="submit" class="bookflix-filter-button"><i class="bi bi-sliders"></i> Browse</button>
+            {% if search or category or availability or sort != 'recent' %}
+            <a class="bookflix-clear-button" href="/books">Clear filters</a>
+            {% endif %}
+        </form>
+    </section>
+
+    {% if all_book_count and not filters_active %}
+    <div class="bookflix-collections">
+        {% for collection in collection_sections %}
+        <section class="bookflix-collection" aria-labelledby="collection-{{ collection.id }}">
+            <div class="bookflix-collection-heading">
+                <h2 id="collection-{{ collection.id }}">{{ collection.title }}</h2>
+                {% if collection.books %}<span>{{ collection.books|length }} titles</span>{% endif %}
+            </div>
+            {% if collection.books %}
+            <div class="bookflix-rail">
+                {% for book in collection.books %}{{ book_card(book, book_descriptions, available_copy_counts, issued_copy_counts, loan_counts) }}{% endfor %}
+            </div>
+            {% else %}
+            <p class="bookflix-empty-collection">New titles will appear here as the catalogue grows.</p>
+            {% endif %}
+        </section>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <section class="bookflix-all-books" aria-labelledby="book-results-title">
+        <div class="bookflix-collection-heading bookflix-results-heading">
+            <div>
+                <p class="bookflix-eyebrow">{% if filters_active %}YOUR SEARCH{% else %}THE LIBRARY{% endif %}</p>
+                <h2 id="book-results-title">{% if filters_active %}Search results{% else %}Explore all books{% endif %}</h2>
+            </div>
+            <span>{{ books|length }} of {{ all_book_count }} books</span>
+        </div>
+
+        {% if books %}
+        <div class="bookflix-grid">
+            {% for book in books %}{{ book_card(book, book_descriptions, available_copy_counts, issued_copy_counts, loan_counts) }}{% endfor %}
+        </div>
+        {% elif filters_active %}
+        <div class="bookflix-empty-state">
+            <i class="bi bi-search"></i>
+            <h3>No books match these filters</h3>
+            <p>Try another title, author, ISBN, or category.</p>
+            <a href="/books" class="bookflix-action-button is-primary">Clear filters</a>
+        </div>
+        {% else %}
+        <div class="bookflix-empty-state">
+            <i class="bi bi-book"></i>
+            <h3>Your catalogue is ready for its first story</h3>
+            <p>Add books to start building your digital library.</p>
+            <a href="/books/new" class="bookflix-action-button is-primary">Add your first book</a>
+        </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

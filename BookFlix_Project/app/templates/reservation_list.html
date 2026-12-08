@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Reservations{% endblock %}
+
+{% block content %}
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div class="page-heading">
+            <p class="text-primary fw-semibold mb-1"><i class="bi bi-bookmark-star me-1"></i>Book queue</p>
+            <h1 class="h2 mb-0">Reservations</h1>
+        </div>
+        <a href="/books" class="btn btn-outline-primary"><i class="bi bi-journals me-1"></i>Browse Books</a>
+    </div>
+    <div class="alert alert-info">
+        <i class="bi bi-bell me-2"></i>Ready status is the in-app notification. Ready copies stay on hold until staff checks them out or cancels the reservation.
+    </div>
+
+    {% if reservations %}
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr><th>Queue</th><th>Cover</th><th>Book</th><th>Member</th><th>Reserved</th><th>Status</th><th class="text-end">Actions</th></tr>
+                </thead>
+                <tbody>
+                    {% for row in reservations %}
+                    <tr>
+                        <td>{% if row.reservation.status == 'waiting' %}#{{ row.queue_position }}{% elif row.reservation.status == 'ready' %}Next{% else %}—{% endif %}</td>
+                        <td>{% if row.book_id %}<img class="book-cover-thumbnail" src="/books/{{ row.book_id }}/cover.svg" alt="Cover of {{ row.book_title }}" width="45" height="62" loading="lazy">{% endif %}</td>
+                        <td class="fw-semibold">{{ row.book_title }}</td>
+                        <td>{{ row.member_name }}</td>
+                        <td>{{ row.reservation.reserved_on }}</td>
+                        <td>
+                            {% if row.reservation.status == 'ready' %}
+                                <span class="badge text-bg-success">Ready for pickup</span>
+                                <div class="small text-secondary mt-1">In-app notification sent {{ row.reservation.ready_on }}</div>
+                            {% elif row.reservation.status == 'waiting' %}
+                                <span class="badge text-bg-warning">Waiting</span>
+                            {% elif row.reservation.status == 'fulfilled' %}
+                                <span class="badge text-bg-primary">Fulfilled</span>
+                            {% else %}
+                                <span class="badge text-bg-secondary">Cancelled</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end text-nowrap">
+                            {% if row.reservation.status == 'ready' %}
+                            <a class="btn btn-primary btn-sm" href="/loans/new?reservation_id={{ row.reservation.id }}">
+                                <i class="bi bi-box-arrow-up-right me-1"></i>Issue to member
+                            </a>
+                            {% endif %}
+                            {% if row.reservation.status in ['waiting', 'ready'] %}
+                            <form method="post" action="/reservations/{{ row.reservation.id }}/cancel" class="d-inline" onsubmit="return confirm('Cancel this reservation?')">
+                                <button type="submit" class="btn btn-outline-danger btn-sm">Cancel</button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <div class="card border-0 shadow-sm text-center py-5">
+        <i class="bi bi-bookmark-check fs-1 text-primary"></i>
+        <h2 class="h5 mt-3">No reservations yet</h2>
+        <p class="text-secondary mb-0">Unavailable books can be reserved from the book catalog.</p>
+    </div>
+    {% endif %}
+{% endblock %}
