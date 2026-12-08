@@ -78,6 +78,31 @@ pip install -r requirements.txt
 
 The main objective of BookFlix ORM is to demonstrate practical implementation of library management operations, database interactions, and ORM-based data handling in a web application.
 
+
+
+## 📸 Project Screenshots
+
+### Dashboard
+![Dashboard](screenshots/dashboard.png)
+
+### Books Management
+![Books](screenshots/books.png)
+
+### Members Management
+![Members](screenshots/members.png)
+
+### Loan Management
+![Loans](screenshots/loans.png)
+
+### Fine Management
+![Fines](screenshots/fines.png)
+
+### Reservations
+![Reservations](screenshots/reservations.png)
+
+### Book Recommendations
+![Recommendations](screenshots/recommendations.png)
+
 ## 👩‍💻 Developer
 
 **Amulya Jalli**
