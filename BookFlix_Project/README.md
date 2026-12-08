@@ -1,38 +1,89 @@
-# BookFlix Project
+# 📚 BookFlix ORM – Library Management System
 
-BookFlix is a smart digital library management system built with FastAPI,
-SQLite, and the project's MiniORM.
+BookFlix ORM is a web-based Library Management System designed to simplify and manage library operations through a user-friendly interface. It provides features for managing books, members, loans, fines, reservations, and book recommendations.
 
-## Features
+## ✨ Features
 
-- Register, update, search, and manage library members.
-- View member details and borrowing history.
-- Maintain a book catalog with title, author, ISBN, category, and total/available copies.
-- Search by title, author, or ISBN; filter by category; and sort by recently added.
-- Issue books to members, set due dates, and record returns.
-- Calculate uncapped overdue fines at ₹5 per day; view balances, record partial or full payments, and review payment history.
-- Reserve unavailable books with a FIFO queue, in-app ready notifications, held copies, and reservation checkout.
-- Recommend books from member interests and reading history, with trending and most-borrowed lists.
-- View dashboard counts for books, members, active loans, overdue loans, and availability.
+- **Dashboard:** Overview of library activities and statistics.
+- **Books Management:** Add, view, update, search, and manage books.
+- **Members Management:** Maintain library member records.
+- **Loans Management:** Track book borrowing and returns.
+- **Fines Management:** Manage overdue fines and payment records.
+- **Reservations:** Handle book reservation requests.
+- **Recommendations:** Help users discover books.
 
-## Run locally
+## 🛠️ Technologies Used
 
-From the project directory:
+<!-- Update this section with your actual project dependencies -->
 
-```powershell
-python -m pip install -r requirements.txt
-python seed_books.py
-python -m uvicorn app.main:app --reload
+- Programming Language: Python
+- Backend: [Your backend framework]
+- Frontend: HTML, CSS, JavaScript
+- Database: [Your database]
+- ORM: [Your ORM technology]
+- Tools: VS Code, Git, GitHub
+
+## 📂 Project Structure
+
+```text
+BookFlix_ORM_PROJECT/
+│
+├── main.py
+├── models/
+├── templates/
+├── static/
+├── db/
+├── requirements.txt
+├── .gitignore
+└── README.md
 ```
 
-Open http://127.0.0.1:8000 in your browser. The sample-data command is safe to
-run again; it adds missing sample titles without duplicating existing books.
-The starter catalog includes classic literature and technical books covering
-Python, Java, AI, machine learning, HTML, CSS, frontend, and backend development.
-The database path is configured by `DATABASE_URL` in `.env`.
+*Update the structure above to match your actual folders and files.*
 
-## Run the end-to-end checks
+## ⚙️ Installation and Setup
 
-```powershell
-python test_e2e.py
+1. Clone the repository:
+
+```bash
+git clone https://github.com/Amulya-Jalli/BookFlix-ORM.git
 ```
+
+2. Navigate to the project:
+
+```bash
+cd BookFlix-ORM
+```
+
+3. Create a virtual environment:
+
+```bash
+python -m venv venv
+```
+
+4. Activate the virtual environment:
+
+```bash
+venv\Scripts\activate
+```
+
+5. Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+6. Run the application using your project's configured entry point.
+
+## 🎯 Project Objective
+
+The main objective of BookFlix ORM is to demonstrate practical implementation of library management operations, database interactions, and ORM-based data handling in a web application.
+
+## 👩‍💻 Developer
+
+**Amulya Jalli**
+
+- GitHub: https://github.com/Amulya-Jalli
+
+---
+
+⭐ If you find this project interesting, feel free to explore the repository!
